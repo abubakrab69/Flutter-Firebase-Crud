@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_firebase/home_screen.dart';
+import 'package:flutter_firebase/update_user_screen.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:get/state_manager.dart';
 
@@ -17,28 +18,21 @@ class _DataScreenState extends State<DataScreen> {
   List<Map<String, dynamic>> userData = [];
 
   void fetchData() async {
-    userData.clear();
-    final data = await dbRef.get();
-    setState(() {
-      for (var doc in data.docs) {
-        userData.add(doc.data());
-      }
+    // final data = await dbRef.get();
+    dbRef.snapshots().listen((data) {
+      userData.clear();
+      setState(() {
+        for (var doc in data.docs) {
+          userData.add(doc.data());
+        }
+      });
     });
   }
 
   @override
   void initState() {
+    fetchData();
     super.initState();
-
-    dbRef.snapshots().listen((snapshot) {
-      userData.clear();
-
-      for (var doc in snapshot.docs) {
-        userData.add({...doc.data(), 'id': doc.id});
-      }
-
-      setState(() {});
-    });
   }
 
   @override
@@ -53,6 +47,9 @@ class _DataScreenState extends State<DataScreen> {
         children: [
           for (var user in userData)
             ListTile(
+              onTap: () {
+                Get.to(() => UpdateUserScreen(users: user));
+              },
               leading: CircleAvatar(
                 child: Icon(Icons.person, size: 30, color: Colors.black),
                 backgroundColor: Colors.grey.shade300,
@@ -74,7 +71,7 @@ class _DataScreenState extends State<DataScreen> {
         onPressed: () {
           Get.to(() => HomeScreen());
         },
-        child: Icon(Icons.add),
+        child: Icon(Icons.add, color: Colors.white),
       ),
     );
   }
