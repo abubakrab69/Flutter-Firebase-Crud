@@ -89,6 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
+          // add data into firebase
           SizedBox(height: 22),
           GestureDetector(
             onTap: () async {
@@ -100,7 +101,6 @@ class _HomeScreenState extends State<HomeScreen> {
               });
               Get.back();
             },
-
             child: Container(
               width: double.infinity,
               margin: EdgeInsets.all(10),

@@ -43,28 +43,40 @@ class _DataScreenState extends State<DataScreen> {
         centerTitle: true,
         backgroundColor: Colors.cyan,
       ),
-      body: ListView(
-        children: [
-          for (var user in userData)
-            ListTile(
-              onTap: () {
-                Get.to(() => UpdateUserScreen(users: user));
-              },
-              leading: CircleAvatar(
-                child: Icon(Icons.person, size: 30, color: Colors.black),
-                backgroundColor: Colors.grey.shade300,
-                radius: 27,
-              ),
-              title: Text(user['name']),
-              subtitle: Text(user['email']),
-              trailing: IconButton(
-                onPressed: () {
-                  dbRef.doc(user['id']).delete();
-                },
-                icon: Icon(Icons.delete, color: Colors.red),
-              ),
-            ),
-        ],
+      body: StreamBuilder(
+        stream: dbRef.snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.data != null) {
+            return ListView(
+              children: [
+                for (var user in userData)
+                  ListTile(
+                    onTap: () {
+                      Get.to(() => UpdateUserScreen(users: user));
+                    },
+                    leading: CircleAvatar(
+                      child: Icon(Icons.person, size: 30, color: Colors.black),
+                      backgroundColor: Colors.grey.shade300,
+                      radius: 27,
+                    ),
+                    title: Text(user['name']),
+                    subtitle: Text(user['email']),
+                    trailing: IconButton(
+                      onPressed: () {
+                        dbRef.doc(user['id']).delete();
+                      },
+                      icon: Icon(Icons.delete, color: Colors.red),
+                    ),
+                  ),
+              ],
+            );
+          }
+          return Center(child: Text('Data not found'));
+        },
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.cyan,

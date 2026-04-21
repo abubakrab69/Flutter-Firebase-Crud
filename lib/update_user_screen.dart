@@ -93,6 +93,7 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
             ),
           ),
 
+          // update data into firebase
           SizedBox(height: 22),
           GestureDetector(
             onTap: () async {
